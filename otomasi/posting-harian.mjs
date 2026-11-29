@@ -27,13 +27,14 @@ const J = JSON.parse(fs.readFileSync(path.join(ROOT, 'site/data/jadwal.json'), '
 const STATUS_F = path.join(ROOT, 'site/data/status.json');
 const ST = fs.existsSync(STATUS_F) ? JSON.parse(fs.readFileSync(STATUS_F, 'utf8')) : {};
 const AUTH = process.env.REPLIZ_AUTH || '';
+const LEWAT_PROXY = process.env.REPLIZ_LEWAT_PROXY === '1'; // kunci dipasang sebagai Network secret di Claude Code Cloud
 const API = CFG.repliz_api;
 const len = (s) => [...(s || '')].length;
 const tidur = (ms) => new Promise((r) => setTimeout(r, ms));
 const keyOf = (j) => [j.tgl, j.jam, j.platform, j.akun].join('|');
 
 if (!/^\d{4}-\d{2}-\d{2}$/.test(TGL)) { console.error('Format --tanggal harus YYYY-MM-DD'); process.exit(2); }
-if (!UJI && !/^Basic\s+\S+/.test(AUTH)) { console.error('REPLIZ_AUTH belum diisi (harus "Basic ..."). Isi di environment Claude Code Cloud, atau jalankan dengan --uji.'); process.exit(2); }
+if (!UJI && !LEWAT_PROXY && !/^Basic\s+\S+/.test(AUTH)) { console.error('REPLIZ_AUTH belum diisi (harus "Basic ..."). Isi di environment Claude Code Cloud, atau jalankan dengan --uji.'); process.exit(2); }
 if (TGL < J.periode[0] || TGL > J.periode[1]) console.warn(`Peringatan: ${TGL} di luar periode jadwal (${J.periode.join(' s/d ')}). Tidak ada yang dikirim.`);
 
 // jam WIB "HH:MM" pada TGL → ISO UTC; kalau sudah lewat, dorong ke 5 menit dari sekarang (+ urutan)
@@ -48,7 +49,7 @@ function waktu(jamWIB, jamUTC) {
 async function rz(method, p, body) {
   for (let coba = 1; coba <= 3; coba++) {
     try {
-      const r = await fetch(`${API}/${p}`, { method, headers: { Authorization: AUTH, 'Content-Type': 'application/json', Accept: 'application/json' }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(30000) });
+      const r = await fetch(`${API}/${p}`, { method, headers: { ...(AUTH ? { Authorization: AUTH } : {}), 'Content-Type': 'application/json', Accept: 'application/json' }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(30000) });
       const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch { }
       if (r.ok) return { ok: true, data: j };
       if (r.status >= 500 && coba < 3) { await tidur(3000 * coba); continue; }
