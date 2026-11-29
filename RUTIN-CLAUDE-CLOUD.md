@@ -13,18 +13,15 @@ Cukup **satu kali jalan per hari** (pukul 05:00 WIB). Repliz yang menerbitkan se
 
 ---
 
-## Langkah 1. Repo GitHub (sekali saja)
+## Langkah 1. Repo GitHub ✅ SUDAH
 
-1. Buka https://github.com/new
-2. Repository name: `jadwal-konten`, pilih **Private**, JANGAN centang "Add a README". Klik **Create repository**.
-3. Beri tahu Claude di laptop: "repo jadwal-konten sudah dibuat". Claude yang akan push isinya.
-   (Atau dari Terminal di folder ini: `git remote add origin git@github.com:auzanhasfi/jadwal-konten.git && git push -u origin main`)
+Repo: https://github.com/auzanhasfi/konten- (privat), isinya sudah di-push Claude.
 
 ## Langkah 2. Sambungkan Netlify ke repo (supaya website ikut update)
 
 1. Buka https://app.netlify.com/projects/jadwal-konten-edugamelabs
 2. **Project configuration → Build & deploy → Link repository** (atau "Link to Git").
-3. Pilih GitHub → `auzanhasfi/jadwal-konten` → branch `main`.
+3. Pilih GitHub → `auzanhasfi/konten-` → branch `main`.
 4. Build command: kosongkan. Publish directory: `site`. Simpan.
 
 Setiap kali Claude Cloud push status ke `main`, Netlify menerbitkan ulang website (±30 detik).
@@ -32,7 +29,7 @@ Setiap kali Claude Cloud push status ke `main`, Netlify menerbitkan ulang websit
 ## Langkah 3. Sambungkan GitHub ke Claude Code Cloud (sekali saja)
 
 1. Buka https://claude.ai/code
-2. Kalau diminta, pasang **Claude GitHub App** (https://github.com/apps/claude) dan beri akses ke repo `jadwal-konten`.
+2. Kalau diminta, pasang **Claude GitHub App** (https://github.com/apps/claude) dan beri akses ke repo `konten-`.
 
 ## Langkah 4. Environment (kunci Repliz + izin jaringan)
 
@@ -69,7 +66,7 @@ Buka https://claude.ai/code/routines → **New task** → **Set up manually**:
 | Kolom | Isi |
 |---|---|
 | Name | `Posting harian Threads + WA` |
-| Repository | `auzanhasfi/jadwal-konten` |
+| Repository | `auzanhasfi/konten-` |
 | Cloud environment | `jadwal-konten` (dari Langkah 4) |
 | Trigger | Schedule → custom cron: `CRON_TZ=Asia/Jakarta 0 5 * * *` (setiap hari 05:00 WIB). Atau preset **Daily** jam 05:00 bila zona waktu akun Anda WIB. |
 | Model | Sonnet (cukup, lebih hemat) |
